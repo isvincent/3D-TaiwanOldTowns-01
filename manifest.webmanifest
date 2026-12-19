@@ -1,0 +1,25 @@
+{
+  "name": "臺灣老城 3D 時光地圖",
+  "short_name": "老城3D",
+  "description": "百座臺灣老城的 3D 互動歷史網站：小鳥視角影片、導覽旁白、可互動的建築、人物與儀表板。",
+  "lang": "zh-Hant-TW",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0d1b2a",
+  "theme_color": "#0d1b2a",
+  "categories": ["education", "travel", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "臺南安平古堡", "url": "./index.html#place-1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "臺北大稻埕", "url": "./index.html#place-2", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "新北九份", "url": "./index.html#place-5", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

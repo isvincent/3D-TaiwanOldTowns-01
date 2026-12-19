@@ -1,0 +1,16 @@
+# 系統與編輯器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# 原始素材（壓縮前影片與彙編 PDF 不上傳）
+原始影片/
+*.mov
+*.tmp.mp4
+
+# 開發用
+node_modules/
+.claude/

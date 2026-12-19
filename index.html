@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>臺灣老城 3D 時光地圖｜百座城鎮發展史</title>
+<meta name="description" content="以 Three.js 打造的臺灣百座老城 3D 互動網站：小鳥視角影片、導覽旁白、可互動的建築、人物、火車、船隻與各式儀表板。">
+<meta name="theme-color" content="#0d1b2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="老城3D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/Tone.js" defer></script>
+</head>
+<body>
+<canvas id="scene" aria-label="臺灣老城 3D 場景"></canvas>
+
+<div id="loader" role="status">
+  <div class="loader-box">
+    <div class="loader-title">臺灣老城 3D 時光地圖</div>
+    <div class="loader-bar"><i id="loaderFill"></i></div>
+    <div id="loaderText">正在建立 3D 地形…</div>
+  </div>
+</div>
+
+<header id="topbar">
+  <button class="brand" id="btnHome" title="回到臺灣全景">
+    <span class="brand-mark">臺</span>
+    <span class="brand-text"><b>臺灣老城 3D 時光地圖</b><small>小鳥視角・百座城鎮發展史</small></span>
+  </button>
+  <nav class="tools" aria-label="工具列">
+    <button id="btnPanorama" class="tb" title="回到全景"><span>⌂</span><em>全景</em></button>
+    <button id="btnResetView" class="tb hidden" title="重設本地視角"><span>⟲</span><em>視角</em></button>
+    <button id="btnTour" class="tb hidden" title="自動導覽"><span>▶</span><em>導覽</em></button>
+    <button id="btnSound" class="tb" title="背景音樂與音效"><span>♪</span><em>音效</em></button>
+    <button id="btnPanel" class="tb" title="資訊面板"><span>☰</span><em>面板</em></button>
+    <button id="btnFull" class="tb" title="全螢幕"><span>⛶</span><em>全螢幕</em></button>
+    <button id="btnHelp" class="tb" title="操作說明"><span>?</span><em>說明</em></button>
+  </nav>
+</header>
+
+<!-- 左側（手機為底部抽屜）資訊面板 -->
+<aside id="panel" aria-label="資訊面板">
+  <div class="grip" id="grip"></div>
+  <section id="overviewPanel">
+    <div class="stat-row">
+      <div class="stat"><b id="statCount">100</b><small>座老城</small></div>
+      <div class="stat"><b id="statTime">78:44</b><small>影片總長</small></div>
+      <div class="stat"><b id="statYears">400</b><small>年歷史跨度</small></div>
+    </div>
+    <h3>區域分布</h3>
+    <canvas id="regionChart" width="560" height="150"></canvas>
+    <h3>主題篩選</h3>
+    <div id="themeChips" class="chips"></div>
+    <div class="search">
+      <input id="search" type="search" placeholder="搜尋城鎮、縣市或關鍵字（如：茶、礦、媽祖）" autocomplete="off">
+    </div>
+    <ol id="placeList" class="place-list"></ol>
+  </section>
+  <section id="townPanel" class="hidden">
+    <div class="town-head">
+      <img id="townPoster" alt="" width="68" height="120">
+      <div>
+        <div class="town-county" id="townCounty"></div>
+        <h2 id="townTitle"></h2>
+        <div class="chips small" id="townChips"></div>
+      </div>
+    </div>
+    <div class="town-actions">
+      <button id="btnVideo" class="btn primary">▶ 播放影片</button>
+      <button id="btnDrop" class="btn">📦 投下貨物</button>
+      <button id="btnLantern" class="btn hidden">🏮 施放天燈</button>
+      <button id="btnSpeak" class="btn" title="朗讀導覽旁白">🗣 語音</button>
+    </div>
+    <h3>導覽旁白 <small>點一句，讓鎮民說給你聽</small></h3>
+    <ol id="lines" class="lines"></ol>
+    <div class="town-nav">
+      <button id="btnPrev" class="btn">◀ 上一座</button>
+      <button id="btnBack" class="btn">⌂ 回全景</button>
+      <button id="btnNext" class="btn">下一座 ▶</button>
+    </div>
+  </section>
+</aside>
+
+<!-- 右側儀表板 -->
+<section id="hud" aria-label="儀表板">
+  <div class="gauge-card"><canvas id="gEra" width="300" height="190"></canvas></div>
+  <div class="gauge-card"><canvas id="gClock" width="300" height="190"></canvas>
+    <input id="timeSlider" type="range" min="0" max="24" step="0.1" value="15" aria-label="一天中的時間"></div>
+  <div class="gauge-card meters"><canvas id="gMeters" width="300" height="170"></canvas></div>
+  <div class="gauge-card"><canvas id="gMini" width="300" height="230"></canvas></div>
+</section>
+<button id="btnHud" class="hud-toggle" title="儀表板">◧</button>
+
+<!-- 底部年代軸 -->
+<div id="timeline"><canvas id="tl" height="64"></canvas></div>
+
+<div id="labels"></div>
+<div id="tooltip" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+
+<dialog id="videoDlg">
+  <div class="vd-head"><b id="vdTitle"></b><button id="vdClose" class="btn">✕ 關閉</button></div>
+  <video id="vdVideo" controls playsinline preload="none"></video>
+</dialog>
+
+<dialog id="helpDlg">
+  <h2>操作說明</h2>
+  <ul>
+    <li><b>桌面：</b>左鍵拖曳旋轉、右鍵拖曳平移、滾輪縮放。</li>
+    <li><b>手機：</b>單指拖曳旋轉、雙指開合縮放與平移。</li>
+    <li>點地圖上的<b>光點</b>或清單中的城鎮，飛進該城鎮的 3D 場景。</li>
+    <li>場景中的<b>人物</b>可點擊，會揮手並說出導覽旁白；<b>火車、船、風車、燈塔、香爐、窯火、礦車</b>等也都能點。</li>
+    <li>場景中的<b>戶外大螢幕</b>可點擊播放小鳥視角影片；右側<b>儀表板</b>顯示年代、時刻、人流與速度。</li>
+    <li>拖曳<b>時刻滑桿</b>切換白天與夜晚的光源；按 <b>⌂ 全景</b>隨時回到臺灣全景。</li>
+    <li>本站支援 PWA，可「加入主畫面」安裝並離線瀏覽 3D 場景。</li>
+  </ul>
+  <p class="note">史實文字依《小鳥視角・臺灣老城系列一百支影片內容說明彙編》；「相傳」為地方傳說。3D 場景為示意重建，非等比例實景。</p>
+  <button id="helpClose" class="btn primary">開始探索</button>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+<noscript>本網站需要啟用 JavaScript 與 WebGL。</noscript>
+</body>
+</html>
